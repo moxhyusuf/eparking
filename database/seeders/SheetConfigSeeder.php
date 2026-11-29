@@ -12,6 +12,7 @@ class SheetConfigSeeder extends Seeder
         // Sample
         // $spreadsheetId = '1gfXbVDS367atZP8H2UcC4hXH_5nkG928BsXxJj0PLrE';
         // $sheets = [
+        //     ['gid' => '44148002', 'bulan' => 1, 'tahun' => 2026],
         //     ['gid' => '1958663128', 'bulan' => 7, 'tahun' => 2026],
         //     ['gid' => '2061254802', 'bulan' => 8, 'tahun' => 2026],
         // ];
@@ -21,6 +22,7 @@ class SheetConfigSeeder extends Seeder
         $spreadsheetId = '1A9AkSw2Yng5_sDlKaAB4y-VKGMbe0_eDl_jc3VZjTVU';
 
         $sheets = [
+            ['gid' => '1040276128', 'bulan' => 1, 'tahun' => 2026],
             ['gid' => '372001956', 'bulan' => 7, 'tahun' => 2026],
             ['gid' => '551622523', 'bulan' => 8, 'tahun' => 2026],
         ];
