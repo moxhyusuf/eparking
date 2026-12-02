@@ -172,74 +172,78 @@
                     <div class="col-md-12">
                         <div class="card">
                             <div class="card-header">
-                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                    <h5 class="mb-0">Pendapatan Per Jukir</h5>
+                               <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <h5 class="mb-0">Pendapatan Per Jukir</h5>
 
-                                    <form method="GET" class="d-flex align-items-center gap-2">
-                                        <input type="hidden" name="bulan" value="{{ $bulan }}">
+                                <form method="GET" class="d-flex align-items-center gap-2">
+                                    <input type="hidden" name="bulan" value="{{ $bulan }}">
 
-                                        <label class="fw-semibold mb-0">Tanggal:</label>
+                                    <label class="fw-semibold mb-0">Tanggal:</label>
 
-                                        <select name="tanggal" class="form-select form-select-sm" style="width:130px" onchange="this.form.submit()">
+                                    <select name="tanggal"
+                                            class="form-select form-select-sm"
+                                            style="width:130px"
+                                            onchange="this.form.submit()">
 
-                                            @for ($i = 1; $i <= 31; $i++)
-                                                <option value="{{ $i }}" {{ request('tanggal', 1) == $i ? 'selected' : '' }}>
-                                                    Tanggal {{ $i }}
-                                                </option>
-                                            @endfor
-                                        </select>
-                                    </form>
+                                        @for ($i = 1; $i <= 31; $i++)
+                                            <option value="{{ $i }}"
+                                               {{ request('tanggal', 1) == $i ? 'selected' : '' }}>
+                                                Tanggal {{ $i }}
+                                            </option>
+                                        @endfor
+                                    </select>
+                                </form>
+                            </div>
+                            <div class="card-body p-0">
+                                <div id="chartPerJukir" style="width: 100%; height: 600px;"></div>
+                            </div>
                                 </div>
-                                <div class="card-body p-0">
-                                    <div id="chartPerJukir" style="width: 100%; height: 600px;"></div>
-                                </div>
+                            </div>
+                        </div>
+                         @else
+                {{-- ======== JUKIR ======== --}}
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card stat-card success h-100">
+                            <div class="card-body">
+                                <div class="text-muted small">Total R2 Bulan Ini</div>
+                                <div class="fs-4 fw-bold">Rp {{ number_format($totalR2, 0, ',', '.') }}</div>
+                                <div class="text-muted small mt-1"><i class="ti ti-motorbike"></i> Roda 2</div>
                             </div>
                         </div>
                     </div>
-                @else
-                    {{-- ======== JUKIR ======== --}}
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-4">
-                            <div class="card stat-card success h-100">
-                                <div class="card-body">
-                                    <div class="text-muted small">Total R2 Bulan Ini</div>
-                                    <div class="fs-4 fw-bold">Rp {{ number_format($totalR2, 0, ',', '.') }}</div>
-                                    <div class="text-muted small mt-1"><i class="ti ti-motorbike"></i> Roda 2</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="card stat-card warning h-100">
-                                <div class="card-body">
-                                    <div class="text-muted small">Total R4 Bulan Ini</div>
-                                    <div class="fs-4 fw-bold">Rp {{ number_format($totalR4, 0, ',', '.') }}</div>
-                                    <div class="text-muted small mt-1"><i class="ti ti-car"></i> Roda 4</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="card stat-card primary h-100">
-                                <div class="card-body">
-                                    <div class="text-muted small">Total Pendapatan</div>
-                                    <div class="fs-4 fw-bold">Rp {{ number_format($totalR2 + $totalR4, 0, ',', '.') }}</div>
-                                    <div class="text-muted small mt-1"><i class="ti ti-cash"></i> R2 + R4</div>
-                                </div>
+                    <div class="col-md-4">
+                        <div class="card stat-card warning h-100">
+                            <div class="card-body">
+                                <div class="text-muted small">Total R4 Bulan Ini</div>
+                                <div class="fs-4 fw-bold">Rp {{ number_format($totalR4, 0, ',', '.') }}</div>
+                                <div class="text-muted small mt-1"><i class="ti ti-car"></i> Roda 4</div>
                             </div>
                         </div>
                     </div>
+                    <div class="col-md-4">
+                        <div class="card stat-card primary h-100">
+                            <div class="card-body">
+                                <div class="text-muted small">Total Pendapatan</div>
+                                <div class="fs-4 fw-bold">Rp {{ number_format($totalR2 + $totalR4, 0, ',', '.') }}</div>
+                                <div class="text-muted small mt-1"><i class="ti ti-cash"></i> R2 + R4</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="mb-0">Setoran Harian Saya</h5>
-                                </div>
-                                <div class="card-body">
-                                    <canvas id="chartHarian" height="100"></canvas>
-                                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">Setoran Harian Saya</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="chartHarian" height="100"></canvas>
                             </div>
                         </div>
                     </div>
+                </div>
             @endif
 
         </div>
@@ -430,12 +434,6 @@
                     xAxis: {
                         type: 'category',
                         data: jukirLabelsAZ,
-                        <<
-                        << << < HEAD ===
-                        === =
-                        inverse: true,
-                        >>>
-                        >>> > 3 f9a9e58467bef8ae24120ff006f63e4016494a0
                         axisLabel: {
                             interval: 0,
                             rotate: 45,
@@ -450,14 +448,15 @@
                         type: 'value',
                         axisLabel: {
                             formatter: v => 'Rp ' +
-                                (v >= 1000000 ?
-                                    (v / 1000000).toFixed(1) + 'jt' :
-                                    (v / 1000).toFixed(0) + 'rb')
+                                (v >= 1000000
+                                    ? (v / 1000000).toFixed(1) + 'jt'
+                                    : (v / 1000).toFixed(0) + 'rb')
                         }
                     },
 
                     // Geser grafik ke samping
-                    dataZoom: [{
+                    dataZoom: [
+                        {
                             type: 'slider',
                             xAxisIndex: 0,
                             start: 0,
@@ -475,19 +474,14 @@
                         }
                     ],
 
-                    series: [{
+                    series: [
+                        {
                             name: 'R2',
                             type: 'bar',
                             stack: 'total',
                             data: jukirR2AZ,
                             itemStyle: {
-                                <<
-                                << << < HEAD
-                                color: '#2c2d2e' ===
-                                    === =
-                                    color: '#646b73' // Abu-abu muda
-                                    >>>
-                                    >>> > 3 f9a9e58467bef8ae24120ff006f63e4016494a0
+                                color: '#2c2d2e'
                             },
                             barMaxWidth: 22
                         },
@@ -502,8 +496,8 @@
                             barMaxWidth: 22
                         }
                     ]
-                }; // tutup object return
-            } // tutup function getEChartsOption
+                };
+            }
 
             const eJukir = echarts.init(document.getElementById('chartPerJukir'));
             eJukir.setOption(getEChartsOption());

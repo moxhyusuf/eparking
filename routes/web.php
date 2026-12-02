@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\JukirMappingController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\LokasiParkirController;
 use App\Http\Controllers\MonitoringController;
