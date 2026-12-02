@@ -172,58 +172,74 @@
                     <div class="col-md-12">
                         <div class="card">
                             <div class="card-header">
-                                <h5 class="mb-0">Pendapatan Per Jukir</h5>
-                            </div>
-                            <div class="card-body p-0">
-                                <div id="chartPerJukir" style="width: 100%; height: 600px;"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @else
-                {{-- ======== JUKIR ======== --}}
-                <div class="row g-3 mb-4">
-                    <div class="col-md-4">
-                        <div class="card stat-card success h-100">
-                            <div class="card-body">
-                                <div class="text-muted small">Total R2 Bulan Ini</div>
-                                <div class="fs-4 fw-bold">Rp {{ number_format($totalR2, 0, ',', '.') }}</div>
-                                <div class="text-muted small mt-1"><i class="ti ti-motorbike"></i> Roda 2</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card stat-card warning h-100">
-                            <div class="card-body">
-                                <div class="text-muted small">Total R4 Bulan Ini</div>
-                                <div class="fs-4 fw-bold">Rp {{ number_format($totalR4, 0, ',', '.') }}</div>
-                                <div class="text-muted small mt-1"><i class="ti ti-car"></i> Roda 4</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="card stat-card primary h-100">
-                            <div class="card-body">
-                                <div class="text-muted small">Total Pendapatan</div>
-                                <div class="fs-4 fw-bold">Rp {{ number_format($totalR2 + $totalR4, 0, ',', '.') }}</div>
-                                <div class="text-muted small mt-1"><i class="ti ti-cash"></i> R2 + R4</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <h5 class="mb-0">Pendapatan Per Jukir</h5>
 
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="mb-0">Setoran Harian Saya</h5>
-                            </div>
-                            <div class="card-body">
-                                <canvas id="chartHarian" height="100"></canvas>
+                                    <form method="GET" class="d-flex align-items-center gap-2">
+                                        <input type="hidden" name="bulan" value="{{ $bulan }}">
+
+                                        <label class="fw-semibold mb-0">Tanggal:</label>
+
+                                        <select name="tanggal" class="form-select form-select-sm" style="width:130px" onchange="this.form.submit()">
+
+                                            @for ($i = 1; $i <= 31; $i++)
+                                                <option value="{{ $i }}" {{ request('tanggal', 1) == $i ? 'selected' : '' }}>
+                                                    Tanggal {{ $i }}
+                                                </option>
+                                            @endfor
+                                        </select>
+                                    </form>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div id="chartPerJukir" style="width: 100%; height: 600px;"></div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                @else
+                    {{-- ======== JUKIR ======== --}}
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="card stat-card success h-100">
+                                <div class="card-body">
+                                    <div class="text-muted small">Total R2 Bulan Ini</div>
+                                    <div class="fs-4 fw-bold">Rp {{ number_format($totalR2, 0, ',', '.') }}</div>
+                                    <div class="text-muted small mt-1"><i class="ti ti-motorbike"></i> Roda 2</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card stat-card warning h-100">
+                                <div class="card-body">
+                                    <div class="text-muted small">Total R4 Bulan Ini</div>
+                                    <div class="fs-4 fw-bold">Rp {{ number_format($totalR4, 0, ',', '.') }}</div>
+                                    <div class="text-muted small mt-1"><i class="ti ti-car"></i> Roda 4</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card stat-card primary h-100">
+                                <div class="card-body">
+                                    <div class="text-muted small">Total Pendapatan</div>
+                                    <div class="fs-4 fw-bold">Rp {{ number_format($totalR2 + $totalR4, 0, ',', '.') }}</div>
+                                    <div class="text-muted small mt-1"><i class="ti ti-cash"></i> R2 + R4</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="mb-0">Setoran Harian Saya</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="chartHarian" height="100"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
             @endif
 
         </div>
@@ -357,20 +373,36 @@
                 setTimeout(() => this.textContent = 'Simpan', 1500);
             });
 
+
             // ===== CHART PER JUKIR (ECharts) =====
             const allJukirLabels = @json($jukirLabels);
             const allJukirR2 = @json($jukirR2);
             const allJukirR4 = @json($jukirR4);
 
+            // Mengurutkan nama jukir A-Z
+            const urutanJukir = allJukirLabels
+                .map((nama, index) => ({
+                    nama: nama,
+                    r2: allJukirR2[index],
+                    r4: allJukirR4[index]
+                }))
+                .sort((a, b) => a.nama.localeCompare(b.nama, 'id', {
+                    sensitivity: 'base'
+                }));
+
+            const jukirLabelsAZ = urutanJukir.map(item => item.nama);
+            const jukirR2AZ = urutanJukir.map(item => item.r2);
+            const jukirR4AZ = urutanJukir.map(item => item.r4);
+
             function getEChartsOption() {
-                const chartH = Math.max(400, allJukirLabels.length * 28);
-                document.getElementById('chartPerJukir').style.height = chartH + 'px';
+                document.getElementById('chartPerJukir').style.height = '600px';
 
                 return {
                     legend: {
                         top: 8,
                         data: ['R2', 'R4']
                     },
+
                     tooltip: {
                         trigger: 'axis',
                         axisPointer: {
@@ -379,69 +411,83 @@
                         formatter: params => {
                             let out = params[0].name + '<br>';
                             params.forEach(p => {
-                                out += p.marker + p.seriesName + ': Rp ' + p.value.toLocaleString('id-ID') + '<br>';
+                                out += p.marker + p.seriesName +
+                                    ': Rp ' + Number(p.value).toLocaleString('id-ID') + '<br>';
                             });
                             return out;
                         }
                     },
+
                     grid: {
-                        left: 160,
-                        right: 40,
-                        top: 44,
-                        bottom: 36,
-                        containLabel: false
+                        left: 60,
+                        right: 30,
+                        top: 50,
+                        bottom: 150,
+                        containLabel: true
                     },
+
+                    // Nama jukir di bawah grafik
                     xAxis: {
-                        type: 'value',
-                        axisLabel: {
-                            formatter: v => 'Rp ' + (v >= 1000000 ? (v / 1000000).toFixed(1) + 'jt' : (v / 1000).toFixed(0) + 'rb')
-                        }
-                    },
-                    yAxis: {
                         type: 'category',
-                        data: allJukirLabels,
-                        inverse: false,
+                        data: jukirLabelsAZ,
                         axisLabel: {
-                            fontSize: 11,
-                            width: 150,
+                            interval: 0,
+                            rotate: 45,
+                            fontSize: 10,
+                            width: 90,
                             overflow: 'truncate'
                         }
                     },
+
+                    // Nilai pendapatan di samping kiri
+                    yAxis: {
+                        type: 'value',
+                        axisLabel: {
+                            formatter: v => 'Rp ' +
+                                (v >= 1000000 ?
+                                    (v / 1000000).toFixed(1) + 'jt' :
+                                    (v / 1000).toFixed(0) + 'rb')
+                        }
+                    },
+
+                    // Geser grafik ke samping
                     dataZoom: [{
                             type: 'slider',
-                            yAxisIndex: 0,
+                            xAxisIndex: 0,
                             start: 0,
-                            end: Math.min(100, Math.round(3000 / chartH * 100)),
-                            width: 16,
-                            right: 8,
-                            filterMode: 'filter'
+                            end: Math.min(100, Math.round(
+                                3000 / (jukirLabelsAZ.length * 35) * 100
+                            )),
+                            height: 18,
+                            bottom: 35
                         },
                         {
                             type: 'inside',
-                            yAxisIndex: 0,
+                            xAxisIndex: 0,
                             zoomOnMouseWheel: false,
                             moveOnMouseWheel: true
                         }
                     ],
+
                     series: [{
                             name: 'R2',
                             type: 'bar',
                             stack: 'total',
-                            data: allJukirR2,
+                            data: jukirR2AZ,
                             itemStyle: {
-                                color: 'rgba(13, 110, 253, 0.85)'
+                                color: '#2c2d2e'
                             },
-                            barMaxWidth: 20
+                            barMaxWidth: 22
                         },
                         {
                             name: 'R4',
                             type: 'bar',
                             stack: 'total',
-                            data: allJukirR4,
+                            data: jukirR4AZ,
                             itemStyle: {
-                                color: 'rgba(220, 53, 69, 0.85)'
+                                color: '#2c2d2e'
                             },
-                            barMaxWidth: 20
+                            barMaxWidth: 22
                         }
                     ]
                 };
@@ -449,6 +495,7 @@
 
             const eJukir = echarts.init(document.getElementById('chartPerJukir'));
             eJukir.setOption(getEChartsOption());
+
             window.addEventListener('resize', () => eJukir.resize());
         @endif
     </script>

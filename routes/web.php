@@ -49,7 +49,9 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::resource('zona-parkir', ZonaParkirController::class);
+
     Route::resource('rambu-lokasi', RambuLokasiController::class);
+    Route::post('/rambu-lokasi/sync', [RambuLokasiController::class, 'sync'])->name('rambu-lokasi.sync');
 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
