@@ -430,6 +430,12 @@
                     xAxis: {
                         type: 'category',
                         data: jukirLabelsAZ,
+                        <<
+                        << << < HEAD ===
+                        === =
+                        inverse: true,
+                        >>>
+                        >>> > 3 f9a9e58467bef8ae24120ff006f63e4016494a0
                         axisLabel: {
                             interval: 0,
                             rotate: 45,
@@ -475,7 +481,13 @@
                             stack: 'total',
                             data: jukirR2AZ,
                             itemStyle: {
-                                color: '#2c2d2e'
+                                <<
+                                << << < HEAD
+                                color: '#2c2d2e' ===
+                                    === =
+                                    color: '#646b73' // Abu-abu muda
+                                    >>>
+                                    >>> > 3 f9a9e58467bef8ae24120ff006f63e4016494a0
                             },
                             barMaxWidth: 22
                         },
@@ -490,8 +502,8 @@
                             barMaxWidth: 22
                         }
                     ]
-                };
-            }
+                }; // tutup object return
+            } // tutup function getEChartsOption
 
             const eJukir = echarts.init(document.getElementById('chartPerJukir'));
             eJukir.setOption(getEChartsOption());

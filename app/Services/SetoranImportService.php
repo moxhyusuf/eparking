@@ -106,9 +106,7 @@ class SetoranImportService
             $koor    = trim($row[self::COL_KOOR]     ?? '');
             $subKoor = trim($row[self::COL_SUB_KOOR] ?? '');
 
-            // baris valid wajib punya nama, koordinator, dan sub koordinator
-            // baris tanpa ketiganya (misal baris rekap "Rp -") dilewati
-            if ($nama === '' || $koor === '' || $subKoor === '') {
+            if ($nama === '') {
                 continue;
             }
 
@@ -120,8 +118,8 @@ class SetoranImportService
                 ],
                 [
                     'nama'                  => $nama,
-                    'koordinator_wasda'     => $koor,
-                    'sub_koordinator_wasda' => $subKoor,
+                    'koordinator_wasda'     => $koor !== '' ? $koor : null,
+                    'sub_koordinator_wasda' => $subKoor !== '' ? $subKoor : null,
                     'lokasi'                => trim($row[self::COL_LOKASI] ?? ''),
                 ]
             );
