@@ -296,14 +296,16 @@
                         <div class="row mb-3">
                             <div class="col-6">
                                 <label class="form-label">Latitude <span class="text-danger">*</span></label>
-                                <input type="text" name="latitude" id="tambah_lat" class="form-control" required readonly placeholder="Klik peta di bawah...">
+                                <input type="text" name="latitude" id="tambah_lat" class="form-control" required placeholder="cth: -7.7543210" title="Latitude harus antara -90 sampai 90">
+                                <div class="invalid-feedback" id="tambah_lat_err"></div>
                             </div>
                             <div class="col-6">
                                 <label class="form-label">Longitude <span class="text-danger">*</span></label>
-                                <input type="text" name="longitude" id="tambah_lng" class="form-control" required readonly placeholder="Klik peta di bawah...">
+                                <input type="text" name="longitude" id="tambah_lng" class="form-control" required placeholder="cth: 113.2159000" title="Longitude harus antara -180 sampai 180">
+                                <div class="invalid-feedback" id="tambah_lng_err"></div>
                             </div>
                         </div>
-                        <div class="form-text mb-2"><i class="ti ti-map-pin"></i> Klik titik pada peta untuk mengisi koordinat.</div>
+                        <div class="form-text mb-2"><i class="ti ti-map-pin"></i> Klik titik pada peta <strong>atau</strong> ketik koordinat manual lalu tekan <kbd>Enter</kbd> untuk memindahkan marker.</div>
                         <div id="mapTambah" style="height: 300px; border-radius: .5rem; border: 1px solid #dee2e6;"></div>
 
                     </div>
@@ -420,14 +422,16 @@
                         <div class="row mb-3">
                             <div class="col-6">
                                 <label class="form-label">Latitude <span class="text-danger">*</span></label>
-                                <input type="text" name="latitude" id="edit_lat" class="form-control" required readonly>
+                                <input type="text" name="latitude" id="edit_lat" class="form-control" required title="Latitude harus antara -90 sampai 90">
+                                <div class="invalid-feedback" id="edit_lat_err"></div>
                             </div>
                             <div class="col-6">
                                 <label class="form-label">Longitude <span class="text-danger">*</span></label>
-                                <input type="text" name="longitude" id="edit_lng" class="form-control" required readonly>
+                                <input type="text" name="longitude" id="edit_lng" class="form-control" required title="Longitude harus antara -180 sampai 180">
+                                <div class="invalid-feedback" id="edit_lng_err"></div>
                             </div>
                         </div>
-                        <div class="form-text mb-2"><i class="ti ti-map-pin"></i> Klik titik pada peta untuk memindahkan koordinat.</div>
+                        <div class="form-text mb-2"><i class="ti ti-map-pin"></i> Klik titik pada peta <strong>atau</strong> ketik koordinat manual lalu tekan <kbd>Enter</kbd> untuk memindahkan marker.</div>
                         <div id="mapEdit" style="height: 300px; border-radius: .5rem; border: 1px solid #dee2e6;"></div>
 
                     </div>
@@ -525,6 +529,59 @@
             @endif
         @endforeach
 
+        // ── Validasi koordinat ─────────────────────────────────────
+        function isValidLat(v) {
+            const n = parseFloat(v);
+            return !isNaN(n) && isFinite(n) && n >= -90 && n <= 90;
+        }
+
+        function isValidLng(v) {
+            const n = parseFloat(v);
+            return !isNaN(n) && isFinite(n) && n >= -180 && n <= 180;
+        }
+
+        function validateKoordinat(latId, lngId, latErrId, lngErrId) {
+            const latEl = document.getElementById(latId);
+            const lngEl = document.getElementById(lngId);
+            const latErr = document.getElementById(latErrId);
+            const lngErr = document.getElementById(lngErrId);
+            let ok = true;
+
+            if (!latEl.value.trim() || !isValidLat(latEl.value)) {
+                latEl.classList.add('is-invalid');
+                latErr.textContent = latEl.value.trim() ?
+                    'Latitude harus antara -90 sampai 90.' :
+                    'Latitude wajib diisi (klik peta atau ketik manual).';
+                ok = false;
+            } else {
+                latEl.classList.remove('is-invalid');
+                latEl.classList.add('is-valid');
+                latErr.textContent = '';
+            }
+
+            if (!lngEl.value.trim() || !isValidLng(lngEl.value)) {
+                lngEl.classList.add('is-invalid');
+                lngErr.textContent = lngEl.value.trim() ?
+                    'Longitude harus antara -180 sampai 180.' :
+                    'Longitude wajib diisi (klik peta atau ketik manual).';
+                ok = false;
+            } else {
+                lngEl.classList.remove('is-invalid');
+                lngEl.classList.add('is-valid');
+                lngErr.textContent = '';
+            }
+
+            return ok;
+        }
+
+        function clearValidasiKoordinat(latId, lngId, latErrId, lngErrId) {
+            [latId, lngId].forEach(id => {
+                document.getElementById(id).classList.remove('is-invalid', 'is-valid');
+            });
+            document.getElementById(latErrId).textContent = '';
+            document.getElementById(lngErrId).textContent = '';
+        }
+
         // Helper inisialisasi peta modal
         function initModalMap(mapId, latId, lngId, defaultLat, defaultLng, jenis) {
             const m = L.map(mapId).setView([defaultLat, defaultLng], 16);
@@ -536,12 +593,42 @@
                 icon: rambuIcon(jenis)
             }).addTo(m);
 
-            m.on('click', function(e) {
-                const lat = e.latlng.lat.toFixed(7);
-                const lng = e.latlng.lng.toFixed(7);
+            // Helper internal: isi input + pindah marker (m ada di closure)
+            function setKoordinat(lat, lng) {
                 document.getElementById(latId).value = lat;
                 document.getElementById(lngId).value = lng;
+                document.getElementById(latId).classList.remove('is-invalid', 'is-valid');
+                document.getElementById(lngId).classList.remove('is-invalid', 'is-valid');
                 marker.setLatLng([lat, lng]);
+                if (!marker._map) marker.addTo(m);
+            }
+
+            // Klik peta → isi input + pindah marker
+            m.on('click', function(e) {
+                setKoordinat(e.latlng.lat.toFixed(7), e.latlng.lng.toFixed(7));
+            });
+
+            // Input manual → pindah marker saat Enter / blur
+            const latEl = document.getElementById(latId);
+            const lngEl = document.getElementById(lngId);
+
+            function applyManual() {
+                const latVal = latEl.value.trim();
+                const lngVal = lngEl.value.trim();
+                if (isValidLat(latVal) && isValidLng(lngVal)) {
+                    setKoordinat(parseFloat(latVal).toFixed(7), parseFloat(lngVal).toFixed(7));
+                    m.setView([parseFloat(latVal), parseFloat(lngVal)], m.getZoom());
+                }
+            }
+
+            [latEl, lngEl].forEach(el => {
+                el.addEventListener('keydown', ev => {
+                    if (ev.key === 'Enter') {
+                        ev.preventDefault();
+                        applyManual();
+                    }
+                });
+                el.addEventListener('blur', applyManual);
             });
 
             return {
@@ -571,12 +658,19 @@
             mapTambah.marker.remove();
         });
 
+        // Validasi sebelum submit form Tambah
+        document.getElementById('formTambah').addEventListener('submit', function(e) {
+            if (!validateKoordinat('tambah_lat', 'tambah_lng', 'tambah_lat_err', 'tambah_lng_err')) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        });
+
         document.getElementById('modalTambah').addEventListener('hidden.bs.modal', function() {
-            document.getElementById('tambah_lat').value = '';
-            document.getElementById('tambah_lng').value = '';
-            if (mapTambah) mapTambah.marker.remove();
             document.getElementById('formTambah').reset();
             document.getElementById('tambah_preview').src = `${assetBase}/parkir.png`;
+            clearValidasiKoordinat('tambah_lat', 'tambah_lng', 'tambah_lat_err', 'tambah_lng_err');
+            if (mapTambah) mapTambah.marker.remove();
         });
 
         // Modal Edit - isi semua field saat show
@@ -607,6 +701,9 @@
             // Preview gambar
             document.getElementById('edit_preview').src = `${assetBase}/${btn.dataset.jenisRambu}.png`;
 
+            // Bersihkan state validasi lama
+            clearValidasiKoordinat('edit_lat', 'edit_lng', 'edit_lat_err', 'edit_lng_err');
+
             // Simpan ke dataset modal buat shown.bs.modal
             this.dataset.lat = btn.dataset.lat;
             this.dataset.lng = btn.dataset.lng;
@@ -631,6 +728,14 @@
         });
 
         let mapEdit = null;
+
+        // Validasi sebelum submit form Edit
+        document.getElementById('formEdit').addEventListener('submit', function(e) {
+            if (!validateKoordinat('edit_lat', 'edit_lng', 'edit_lat_err', 'edit_lng_err')) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        });
 
         // Helper: snake_case → camelCase untuk dataset
         function toCamel(str) {
