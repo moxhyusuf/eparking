@@ -14,7 +14,7 @@ class UserController extends Controller
         $tahun = $request->integer('tahun', now()->year);
 
         $users = User::where('role', 'jukir')
-            ->with(['jukirs' => fn($q) => $q->where('bulan', $bulan)->where('tahun', $tahun)->orderBy('no_absen')])
+            ->with(['jukirs' => fn($q) => $q->where('bulan', $bulan)->where('tahun', $tahun)])
             ->orderBy('nama')
             ->get();
 
@@ -31,9 +31,7 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'nama'     => 'required|string|max:255',
-            'absen'    => 'required|string|max:255',
             'username' => 'required|string|unique:user,username|max:255',
-            'role'     => 'required|in:admin,jukir',
             'password' => 'required|string|min:6',
         ]);
 
@@ -46,9 +44,7 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'nama'     => 'required|string|max:255',
-            'absen'    => 'required|string|max:255',
             'username' => "required|string|unique:user,username,{$user->id}|max:255",
-            'role'     => 'required|in:admin,jukir',
             'password' => 'nullable|string|min:6',
         ]);
 

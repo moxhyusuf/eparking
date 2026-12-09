@@ -11,16 +11,26 @@ class MonitoringController extends Controller
 {
     public function index(Request $request)
     {
-        if (Auth::user()->role === 'jukir') {
-            $jukir = Jukir::where('no_absen', Auth::user()->absen)->firstOrFail();
-            return redirect()->route('monitoring.show', $jukir->id);
+        $user = Auth::user();
+
+        $jukirQuery = Jukir::query();
+        $bulanQuery = Jukir::selectRaw('DISTINCT bulan, tahun');
+
+        // Jika role jukir, hanya ambil data milik user yang sedang login
+        if ($user->role === 'jukir') {
+            $jukirQuery->where('user_id', $user->id);
+            $bulanQuery->where('user_id', $user->id);
         }
 
-        $jukirs = Jukir::orderBy('id')->get();
+        $jukirs = $jukirQuery
+            ->orderByDesc('tahun')
+            ->orderByDesc('bulan')
+            ->orderBy('id')
+            ->get();
 
-        $bulanTersedia = Jukir::selectRaw('DISTINCT bulan, tahun')
-            ->orderBy('tahun')
-            ->orderBy('bulan')
+        $bulanTersedia = $bulanQuery
+            ->orderByDesc('tahun')
+            ->orderByDesc('bulan')
             ->get()
             ->map(fn($j) => [
                 'value' => $j->bulan,
@@ -33,17 +43,14 @@ class MonitoringController extends Controller
 
     public function show(Request $request, $id)
     {
-        // Jukir hanya boleh lihat data diri sendiri
-        if (Auth::user()->role === 'jukir') {
-            $jukir = Jukir::where('no_absen', Auth::user()->absen)->firstOrFail();
-            if ($jukir->id != $id) {
-                return redirect()->route('monitoring.show', $jukir->id);
-            }
-        }
-
         $jukir = Jukir::findOrFail($id);
 
-        $setorans = Setoran::where('jukir_id', $id)
+        // Jukir hanya boleh melihat data miliknya sendiri (berdasarkan user_id)
+        if (Auth::user()->role === 'jukir' && (int) $jukir->user_id !== (int) Auth::id()) {
+            return redirect()->route('monitoring.index');
+        }
+
+        $setorans = Setoran::where('jukir_id', $jukir->id)
             ->orderBy('tanggal')
             ->get();
 

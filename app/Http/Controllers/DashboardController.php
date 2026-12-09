@@ -6,14 +6,22 @@ use App\Models\Jukir;
 use App\Models\Setoran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-        $periodes = Jukir::selectRaw('tahun, bulan')
-            ->distinct()
+        $user = Auth::user();
+
+        $periodeQuery = Jukir::selectRaw('tahun, bulan')->distinct();
+
+        if ($user->role === 'jukir') {
+            $periodeQuery->where('user_id', $user->id);
+        }
+
+        $periodes = $periodeQuery
             ->orderByDesc('tahun')
             ->orderByDesc('bulan')
             ->get();
@@ -26,7 +34,7 @@ class DashboardController extends Controller
         $bulan = $request->bulan ?? $defaultBulan;
         [$tahun, $bln] = explode('-', $bulan);
 
-        if (Auth::user()->role === 'jukir') {
+        if ($user->role === 'jukir') {
             return $this->dashboardJukir($bulan, (int) $tahun, (int) $bln, $periodes);
         }
 
@@ -37,7 +45,7 @@ class DashboardController extends Controller
     {
         $totalJukir = Jukir::where('tahun', $tahun)->where('bulan', $bln)->count();
 
-        $totalPendapatanTahun = Setoran::whereYear('tanggal', $tahun)->sum(\DB::raw('r2 + r4'));
+        $totalPendapatanTahun = Setoran::whereYear('tanggal', $tahun)->sum(DB::raw('r2 + r4'));
 
         $setoranBulan = Setoran::whereYear('tanggal', $tahun)->whereMonth('tanggal', $bln);
 
@@ -93,12 +101,15 @@ class DashboardController extends Controller
 
     private function dashboardJukir(string $bulan, int $tahun, int $bln, $periodes)
     {
-        $jukir = Jukir::where('no_absen', Auth::user()->absen)
+        // Ambil semua record jukir milik user pada bulan & tahun terpilih
+        $jukirs = Jukir::where('user_id', Auth::id())
             ->where('tahun', $tahun)
             ->where('bulan', $bln)
-            ->firstOrFail();
+            ->get();
 
-        $setorans = Setoran::where('jukir_id', $jukir->id)
+        $jukirIds = $jukirs->pluck('id');
+
+        $setorans = Setoran::whereIn('jukir_id', $jukirIds)
             ->whereYear('tanggal', $tahun)
             ->whereMonth('tanggal', $bln)
             ->orderBy('tanggal')
@@ -107,17 +118,23 @@ class DashboardController extends Controller
         $totalR2 = (int) $setorans->sum('r2');
         $totalR4 = (int) $setorans->sum('r4');
 
+        // Kelompokkan per tanggal agar setoran dari beberapa lokasi/record di tanggal yang sama terjumlahkan
+        $harian = $setorans->groupBy(fn($s) => Carbon::parse($s->tanggal)->day)
+            ->map(fn($items) => [
+                'r2' => (int) $items->sum('r2'),
+                'r4' => (int) $items->sum('r4'),
+            ]);
+
         $daysInMonth = Carbon::create($tahun, $bln, 1)->daysInMonth;
         $labels = $chartR2 = $chartR4 = [];
-        $keyed  = $setorans->keyBy(fn($s) => Carbon::parse($s->tanggal)->day);
         for ($d = 1; $d <= $daysInMonth; $d++) {
             $labels[]  = $d;
-            $chartR2[] = (int) ($keyed[$d]->r2 ?? 0);
-            $chartR4[] = (int) ($keyed[$d]->r4 ?? 0);
+            $chartR2[] = $harian[$d]['r2'] ?? 0;
+            $chartR4[] = $harian[$d]['r4'] ?? 0;
         }
 
         return view('dashboard.index', compact(
-            'periodes', 'bulan', 'jukir', 'setorans',
+            'periodes', 'bulan', 'jukirs', 'setorans',
             'totalR2', 'totalR4',
             'labels', 'chartR2', 'chartR4',
         ));

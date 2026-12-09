@@ -172,36 +172,48 @@
                     <div class="col-md-12">
                         <div class="card">
                             <div class="card-header">
-                               <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                <h5 class="mb-0">Pendapatan Per Jukir</h5>
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <h5 class="mb-0">Pendapatan Per Jukir</h5>
 
-                                <form method="GET" class="d-flex align-items-center gap-2">
-                                    <input type="hidden" name="bulan" value="{{ $bulan }}">
+                                    <form method="GET" class="d-flex align-items-center gap-2">
+                                        <input type="hidden" name="bulan" value="{{ $bulan }}">
 
-                                    <label class="fw-semibold mb-0">Tanggal:</label>
+                                        <label class="fw-semibold mb-0">Tanggal:</label>
 
-                                    <select name="tanggal"
-                                            class="form-select form-select-sm"
-                                            style="width:130px"
-                                            onchange="this.form.submit()">
+                                        <select name="tanggal" class="form-select form-select-sm" style="width:130px" onchange="this.form.submit()">
 
-                                        @for ($i = 1; $i <= 31; $i++)
-                                            <option value="{{ $i }}"
-                                               {{ request('tanggal', 1) == $i ? 'selected' : '' }}>
-                                                Tanggal {{ $i }}
-                                            </option>
-                                        @endfor
-                                    </select>
-                                </form>
+                                            @for ($i = 1; $i <= 31; $i++)
+                                                <option value="{{ $i }}" {{ request('tanggal', 1) == $i ? 'selected' : '' }}>
+                                                    Tanggal {{ $i }}
+                                                </option>
+                                            @endfor
+                                        </select>
+                                    </form>
+                                </div>
                             </div>
                             <div class="card-body p-0">
                                 <div id="chartPerJukir" style="width: 100%; height: 600px;"></div>
                             </div>
-                                </div>
+                        </div>
+                    </div>
+                </div>
+            @else
+                {{-- ======== JUKIR ======== --}}
+                @if ($jukirs->isNotEmpty())
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <div class="alert alert-light border d-flex flex-wrap align-items-center gap-2 mb-0">
+                                <span class="fw-semibold"><i class="ti ti-map-pin text-primary"></i> Lokasi Tugas Bulan Ini:</span>
+                                @foreach ($jukirs as $item)
+                                    <a href="{{ route('monitoring.show', $item->id) }}" class="badge bg-primary text-decoration-none">
+                                        {{ $item->lokasi }} (No. Absen: {{ $item->no_absen }})
+                                    </a>
+                                @endforeach
                             </div>
                         </div>
-                         @else
-                {{-- ======== JUKIR ======== --}}
+                    </div>
+                @endif
+
                 <div class="row g-3 mb-4">
                     <div class="col-md-4">
                         <div class="card stat-card success h-100">
@@ -448,15 +460,14 @@
                         type: 'value',
                         axisLabel: {
                             formatter: v => 'Rp ' +
-                                (v >= 1000000
-                                    ? (v / 1000000).toFixed(1) + 'jt'
-                                    : (v / 1000).toFixed(0) + 'rb')
+                                (v >= 1000000 ?
+                                    (v / 1000000).toFixed(1) + 'jt' :
+                                    (v / 1000).toFixed(0) + 'rb')
                         }
                     },
 
                     // Geser grafik ke samping
-                    dataZoom: [
-                        {
+                    dataZoom: [{
                             type: 'slider',
                             xAxisIndex: 0,
                             start: 0,
@@ -474,8 +485,7 @@
                         }
                     ],
 
-                    series: [
-                        {
+                    series: [{
                             name: 'R2',
                             type: 'bar',
                             stack: 'total',

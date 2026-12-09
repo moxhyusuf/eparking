@@ -12,7 +12,6 @@ class UserSeeder extends Seeder
     {
         User::firstOrCreate(['username' => 'admin'], [
             'nama'     => 'Administrator',
-            'absen'    => '0',
             'role'     => 'admin',
             'password' => Hash::make('123456'),
         ]);

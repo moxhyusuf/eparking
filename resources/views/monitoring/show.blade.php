@@ -105,11 +105,9 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <h5 class="mb-0">Riwayat Setoran</h5>
-                            @if (Auth::user()->role !== 'jukir')
-                                <a href="{{ route('monitoring.index') }}" class="btn btn-secondary btn-sm">
-                                    <i class="ti ti-arrow-left"></i> Kembali
-                                </a>
-                            @endif
+                            <a href="{{ route('monitoring.index') }}" class="btn btn-secondary btn-sm">
+                                <i class="ti ti-arrow-left"></i> Kembali
+                            </a>
                         </div>
                         <div class="card-body">
                             @if ($setorans->isEmpty())

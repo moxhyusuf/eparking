@@ -177,19 +177,8 @@
                             <input type="text" name="nama" class="form-control" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">No. Absen</label>
-                            <input type="text" name="absen" class="form-control" required>
-                        </div>
-                        <div class="mb-3">
                             <label class="form-label">Username</label>
                             <input type="text" name="username" class="form-control" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Role</label>
-                            <select name="role" class="form-select" required>
-                                <option value="jukir">Jukir</option>
-                                <option value="admin">Admin</option>
-                            </select>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Password</label>
@@ -221,19 +210,8 @@
                             <input type="text" name="nama" id="edit_nama" class="form-control" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">No. Absen</label>
-                            <input type="text" name="absen" id="edit_absen" class="form-control" required>
-                        </div>
-                        <div class="mb-3">
                             <label class="form-label">Username</label>
                             <input type="text" name="username" id="edit_username" class="form-control" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Role</label>
-                            <select name="role" id="edit_role" class="form-select" required>
-                                <option value="jukir">Jukir</option>
-                                <option value="admin">Admin</option>
-                            </select>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Password <small class="text-muted">(kosongkan jika tidak diubah)</small></label>
@@ -270,9 +248,7 @@
             const form = document.getElementById('formEdit');
             form.action = `/user/${btn.dataset.id}`;
             document.getElementById('edit_nama').value = btn.dataset.nama;
-            document.getElementById('edit_absen').value = btn.dataset.absen;
             document.getElementById('edit_username').value = btn.dataset.username;
-            document.getElementById('edit_role').value = btn.dataset.role;
         });
     </script>
 @endpush

@@ -16,7 +16,9 @@
                     <div class="row align-items-center">
                         <div class="col-md-12">
                             <div class="page-header-title">
-                                <h2 class="mb-0">Monitoring Jukir</h2>
+                                <h2 class="mb-0">
+                                    {{ Auth::user()->role === 'jukir' ? 'Monitoring Setoran Saya' : 'Monitoring Jukir' }}
+                                </h2>
                             </div>
                         </div>
                     </div>
@@ -27,7 +29,9 @@
                 <div class="col-sm-12">
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="mb-0">Daftar Juru Parkir</h5>
+                            <h5 class="mb-0">
+                                {{ Auth::user()->role === 'jukir' ? 'Daftar Lokasi & Periode Tugas' : 'Daftar Juru Parkir' }}
+                            </h5>
                         </div>
                         <div class="card-body">
 
@@ -44,24 +48,28 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-md-2">
-                                    <label class="form-label mb-1 fw-semibold">Koordinator</label>
-                                    <select id="filterKoordinator" class="form-select select2">
-                                        <option value="">Semua Koordinator</option>
-                                        @foreach ($jukirs->pluck('koordinator_wasda')->unique()->sort() as $val)
-                                            <option value="{{ $val }}">{{ $val }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="col-md-2">
-                                    <label class="form-label mb-1 fw-semibold">Sub Koordinator</label>
-                                    <select id="filterSubKoordinator" class="form-select select2">
-                                        <option value="">Semua Sub Koordinator</option>
-                                        @foreach ($jukirs->pluck('sub_koordinator_wasda')->unique()->sort() as $val)
-                                            <option value="{{ $val }}">{{ $val }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+
+                                @if (Auth::user()->role !== 'jukir')
+                                    <div class="col-md-2">
+                                        <label class="form-label mb-1 fw-semibold">Koordinator</label>
+                                        <select id="filterKoordinator" class="form-select select2">
+                                            <option value="">Semua Koordinator</option>
+                                            @foreach ($jukirs->pluck('koordinator_wasda')->unique()->sort() as $val)
+                                                <option value="{{ $val }}">{{ $val }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label class="form-label mb-1 fw-semibold">Sub Koordinator</label>
+                                        <select id="filterSubKoordinator" class="form-select select2">
+                                            <option value="">Semua Sub Koordinator</option>
+                                            @foreach ($jukirs->pluck('sub_koordinator_wasda')->unique()->sort() as $val)
+                                                <option value="{{ $val }}">{{ $val }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endif
+
                                 <div class="col-md-3">
                                     <label class="form-label mb-1 fw-semibold">Lokasi</label>
                                     <select id="filterLokasi" class="form-select select2">
@@ -166,11 +174,13 @@
             });
 
             // Set default bulan ke option pertama lalu trigger filter
-            $('#filterBulan').val(defaultBulan).trigger('change');
+            if (defaultBulan) {
+                $('#filterBulan').val(defaultBulan).trigger('change');
+            }
 
             $('#btnReset').on('click', function() {
                 $('#filterKoordinator, #filterSubKoordinator, #filterLokasi').val(null).trigger('change');
-                $('#filterBulan').val(defaultBulan).trigger('change');
+                $('#filterBulan').val(defaultBulan || '').trigger('change');
             });
         });
     </script>
